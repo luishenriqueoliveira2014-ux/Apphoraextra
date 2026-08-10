@@ -1,0 +1,313 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Banco de Horas Pro — Relatório Profissional</title>
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;padding:0;width:100%;max-width:100%;overflow-x:hidden}
+body{font-family:Inter,Arial,sans-serif;background:linear-gradient(135deg,#eef4ff,#f7fafc);color:#172033;padding:10px}
+.app{width:min(1180px,100%);margin:auto;background:#fff;border-radius:18px;overflow:hidden;box-shadow:0 10px 35px #0f172a18}
+header{background:linear-gradient(135deg,#173b73,#245bb3);color:#fff;padding:18px;display:flex;justify-content:space-between;gap:12px;align-items:center;flex-wrap:wrap}
+h1{font-size:22px;margin:0}.subtitle{font-size:12px;opacity:.82;margin-top:4px}
+.actions,.buttons{display:flex;gap:7px;flex-wrap:wrap}
+button{border:0;border-radius:9px;padding:9px 12px;font-weight:700;cursor:pointer;transition:.15s}
+button:active{transform:scale(.98)}
+.primary{background:#2563eb;color:#fff}.green{background:#16a34a;color:#fff}.gray{background:#e8eef7;color:#25334d}.red{background:#dc2626;color:#fff}.orange{background:#f59e0b;color:#fff}.purple{background:#7c3aed;color:#fff}
+main{padding:16px}
+.cards{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-bottom:14px}
+.card{border:1px solid #e1e8f2;border-radius:13px;padding:13px;background:#fff;min-width:0;box-shadow:0 3px 12px #0f172a08}
+.card:nth-child(1){border-left:4px solid #2563eb}.card:nth-child(2){border-left:4px solid #16a34a}.card:nth-child(3){border-left:4px solid #f59e0b}.card:nth-child(4){border-left:4px solid #7c3aed}
+.label{font-size:11px;color:#64748b;font-weight:700}.value{font-size:20px;font-weight:800;margin-top:4px;white-space:nowrap}
+.form{background:#f8fafc;border:1px solid #e1e8f2;border-radius:14px;padding:15px;margin-bottom:14px}
+.form h2{font-size:17px;margin:0 0 12px}
+.grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.field{display:flex;flex-direction:column;gap:5px;min-width:0}.field label{font-size:12px;font-weight:700;color:#334155}
+input,select{width:100%;min-width:0;padding:10px;border:1px solid #cbd5e1;border-radius:8px;font-size:14px;background:#fff;color:#172033}
+.buttons{margin-top:12px}.small{font-size:11px;color:#64748b;margin-top:7px}
+.filterbar{background:linear-gradient(180deg,#f8fbff,#f1f6fc);border:1px solid #dce6f2;border-radius:14px;padding:12px;margin-bottom:12px}
+.filter-title{font-size:13px;font-weight:800;color:#1e3a5f;margin-bottom:9px}
+.filter-grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:9px}
+.report{display:grid;grid-template-columns:1.3fr 1fr;gap:12px;margin-bottom:12px}
+.panel{border:1px solid #e1e8f2;border-radius:14px;background:#fff;padding:13px;min-width:0}
+.panel h3{font-size:14px;margin:0 0 10px}
+.kpis{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.kpi{background:#f8fafc;border-radius:10px;padding:10px}.kpi b{display:block;font-size:16px;margin-top:3px}
+.barrow{display:grid;grid-template-columns:95px 1fr 60px;gap:8px;align-items:center;font-size:11px;margin:8px 0}
+.bar{height:9px;background:#e8eef7;border-radius:99px;overflow:hidden}.bar i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,#2563eb,#7c3aed)}
+.tablebox{border:1px solid #dce4ef;border-radius:14px;overflow:hidden}
+table{width:100%;border-collapse:collapse;table-layout:fixed}
+th,td{padding:8px 7px;border-bottom:1px solid #e8edf4;text-align:left;font-size:11px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+th{background:#edf3fa;color:#334155;font-weight:800}
+th:nth-child(1){width:9%}th:nth-child(2),th:nth-child(3){width:7%}th:nth-child(4){width:9%}th:nth-child(5){width:13%}th:nth-child(6){width:9%}th:nth-child(7){width:10%}th:nth-child(8){width:16%}th:nth-child(9){width:20%}
+.actioncell{white-space:normal}.actioncell button{padding:6px 7px;font-size:10px;margin:1px}
+.empty{text-align:center;padding:30px;color:#64748b}
+.footer-note{font-size:10px;color:#64748b;margin-top:10px;text-align:center}
+@media(max-width:900px){.cards{grid-template-columns:repeat(2,minmax(0,1fr))}.grid{grid-template-columns:repeat(2,minmax(0,1fr))}.filter-grid{grid-template-columns:repeat(3,minmax(0,1fr))}.report{grid-template-columns:1fr}}
+@media(max-width:600px){
+ body{padding:0;background:#f5f8fc}.app{border-radius:0;min-height:100vh}
+ header{padding:14px}.actions{width:100%}.actions button{flex:1;min-width:0;font-size:11px;padding:8px 6px}
+ main{padding:10px}.cards{gap:7px}.card{padding:10px}.value{font-size:17px}
+ .grid,.filter-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+ .field[style*="grid-column"]{grid-column:span 2!important}
+ .form{padding:11px}
+ .kpis{grid-template-columns:1fr 1fr 1fr}
+ /* On small screens the record list becomes stacked cards: nothing goes off-screen. */
+ table,thead,tbody,tr,th,td{display:block}
+ thead{display:none}
+ .tablebox{border:0;background:transparent;overflow:visible}
+ tbody{display:grid;gap:8px}
+ tr{background:#fff;border:1px solid #dce4ef;border-radius:12px;padding:9px;box-shadow:0 2px 8px #0f172a08}
+ td{display:grid;grid-template-columns:42% 58%;width:100%;padding:5px 3px;border:0;white-space:normal;overflow:visible;text-overflow:clip}
+ td:before{font-weight:800;color:#64748b}
+ td:nth-child(1):before{content:"Data"}
+ td:nth-child(2):before{content:"Entrada"}
+ td:nth-child(3):before{content:"Saída"}
+ td:nth-child(4):before{content:"Intervalo"}
+ td:nth-child(5):before{content:"Tipo"}
+ td:nth-child(6):before{content:"Horas"}
+ td:nth-child(7):before{content:"Valor"}
+ td:nth-child(8):before{content:"Observação"}
+ td:nth-child(9):before{content:"Ações"}
+ .actioncell{display:flex!important;gap:5px;justify-content:flex-end}.actioncell:before{margin-right:auto;align-self:center}
+ .actioncell button{font-size:11px;padding:7px 9px}
+ .barrow{grid-template-columns:75px 1fr 52px}
+}
+@media print{
+body{background:#fff;padding:0}.app{width:100%;box-shadow:none;border-radius:0}
+header .actions,.form,.tablebox .empty{display:none!important}
+header{background:#173b73!important;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+main{padding:12px}.report{display:grid!important;grid-template-columns:1.3fr 1fr!important}
+.panel{break-inside:avoid}.tablebox{overflow:visible!important}
+th,td{font-size:10px;white-space:normal}
+}</style>
+</head>
+<body>
+<div class="app">
+<header>
+<div><h1>🕒 Banco de Horas Pro</h1><div class="subtitle">Dashboard profissional • Filtros • Relatório • Exportação Power BI</div></div>
+<div class="actions">
+<button class="orange" onclick="exportar()">📊 CSV</button><button class="purple" onclick="exportarPowerBI()">📈 Power BI</button><button class="gray" onclick="imprimirRelatorio()">🖨️ Relatório</button>
+<button class="green" onclick="backup()">💾 Backup</button>
+<button class="gray" onclick="restaurar()">↩ Restaurar</button>
+<button class="red" onclick="limparTudo()">🗑 Limpar tudo</button>
+<input id="arquivo" type="file" accept=".json" style="display:none" onchange="lerBackup(event)">
+</div>
+</header>
+<main>
+<section class="cards">
+<div class="card"><div class="label">REGISTROS</div><div class="value" id="cReg">0</div></div>
+<div class="card"><div class="label">HORAS NORMAIS</div><div class="value" id="cNorm">0h00</div></div>
+<div class="card"><div class="label">FIM DE SEMANA</div><div class="value" id="cFim">0h00</div></div>
+<div class="card"><div class="label">TOTAL</div><div class="value" id="cTotal">0h00</div></div>
+</section>
+
+<section class="form">
+<h2 id="titulo">Novo registro</h2>
+<form id="form" onsubmit="salvar(event)">
+<div class="grid">
+<div class="field"><label>Data</label><input id="data" type="date" required></div>
+<div class="field"><label>Entrada</label><input id="entrada" type="time" required></div>
+<div class="field"><label>Saída</label><input id="saida" type="time" required></div>
+<div class="field"><label>Intervalo (minutos)</label><input id="intervalo" type="number" min="0" value="15"></div>
+<div class="field"><label>Tipo</label><select id="tipo"><option value="normal">Normal</option><option value="fim">Fim de semana/feriado</option><option value="compensacao">Compensação</option></select></div>
+<div class="field"><label>Valor da hora (R$)</label><input id="valor" type="number" min="0" step="0.01" value="16.00"></div>
+<div class="field" style="grid-column:span 2"><label>Observação</label><input id="obs" type="text" placeholder="Ex.: hora extra, sábado..."></div>
+</div>
+<div class="buttons">
+<button class="primary" id="btnSalvar" type="submit">💾 Salvar registro</button>
+<button class="gray" type="button" onclick="cancelarEdicao()">Cancelar</button>
+</div>
+<div class="small">Os registros são salvos automaticamente neste aparelho. Ao fechar e abrir o app, eles permanecem.</div>
+</form>
+</section>
+
+<div class="form" style="padding:12px">
+<div class="grid">
+<div class="field"><label>Filtrar por data</label><input id="filtro" type="date" onchange="render()"></div>
+<div class="field"><label>Filtrar tipo</label><select id="fTipo" onchange="render()"><option value="">Todos</option><option value="normal">Normal</option><option value="fim">Fim de semana/feriado</option><option value="compensacao">Compensação</option></select></div><div class="field"><label>Filtrar mês</label><input id="fMes" type="month" onchange="render()"></div>
+<div class="field"><label>Mês salvo</label><select id="mesSalvo" onchange="carregarMes()"><option value="">Todos os meses</option></select></div><div class="field"><label>&nbsp;</label><button class="green" type="button" onclick="salvarMes()">💾 Salvar mês</button></div>
+</div>
+</div>
+
+<section class="report">
+<div class="panel">
+<h3>📊 Relatório profissional — período selecionado</h3>
+<div class="kpis">
+<div class="kpi"><span class="label">Registros</span><b id="rReg">0</b></div>
+<div class="kpi"><span class="label">Horas trabalhadas</span><b id="rHoras">0h00</b></div>
+<div class="kpi"><span class="label">Valor estimado</span><b id="rValor">R$ 0,00</b></div>
+<div class="kpi"><span class="label">Dias trabalhados</span><b id="rDias">0</b></div>
+<div class="kpi"><span class="label">Média por dia</span><b id="rMedia">0h00</b></div>
+<div class="kpi"><span class="label">Média por registro</span><b id="rMediaReg">0h00</b></div>
+</div>
+<div class="barrow"><span>Normal</span><div class="bar"><i id="barNorm" style="width:0%"></i></div><b id="pctNorm">0%</b></div>
+<div class="barrow"><span>Fim/feriado</span><div class="bar"><i id="barFim" style="width:0%"></i></div><b id="pctFim">0%</b></div>
+<div class="barrow"><span>Compensação</span><div class="bar"><i id="barComp" style="width:0%"></i></div><b id="pctComp">0%</b></div>
+</div>
+<div class="panel">
+<h3>📋 Resumo executivo</h3>
+<div class="small" id="resumoFiltro">Todos os registros</div>
+<div style="margin-top:10px">
+<div class="kpi"><span class="label">Intervalos descontados</span><b id="rIntervalo">0 min</b></div>
+<div class="kpi" style="margin-top:8px"><span class="label">Maior jornada</span><b id="rMaior">0h00</b></div>
+</div>
+<div style="margin-top:10px"><button class="gray" type="button" onclick="limparFiltroMes()">↺ Limpar filtros</button></div>
+<div class="footer-note">Filtre por data, mês ou tipo e use “Relatório” para imprimir ou salvar em PDF.</div>
+</div>
+</section>
+
+<section class="panel" style="margin-bottom:12px">
+<h3>📅 Resumo por tipo</h3>
+<div class="tablebox" style="overflow:hidden">
+<table id="resumoTipo"><thead><tr><th>Tipo</th><th>Registros</th><th>Horas</th><th>Participação</th><th>Valor estimado</th></tr></thead><tbody></tbody></table>
+</div>
+</section>
+
+<section class="tablebox">
+<table><thead><tr><th>Data</th><th>Entrada</th><th>Saída</th><th>Intervalo</th><th>Tipo</th><th>Horas</th><th>Valor</th><th>Observação</th><th>Ações</th></tr></thead>
+<tbody id="lista"></tbody></table>
+<div class="empty" id="vazio">Nenhum registro salvo.</div>
+</section>
+</main>
+</div>
+
+<script>
+const KEY='banco_horas_pro_registros_v2';
+let registros=JSON.parse(localStorage.getItem(KEY)||'[]');
+let editId=null;
+
+function persist(){localStorage.setItem(KEY,JSON.stringify(registros));render()}
+function minutos(h){let [a,b]=h.split(':').map(Number);return a*60+b}
+function duracao(a,s,intervalo){
+ let x=minutos(a),y=minutos(s); if(y<x)y+=1440;
+ return Math.max(0,y-x-(Number(intervalo)||0));
+}
+function fmt(m){let sinal=m<0?'-':'';m=Math.abs(Math.round(m));return sinal+Math.floor(m/60)+'h'+String(m%60).padStart(2,'0')}
+function dinheiro(v){return Number(v||0).toLocaleString('pt-BR',{style:'currency',currency:'BRL'})}
+function salvar(e){
+ e.preventDefault();
+ const r={id:editId||Date.now(),data:data.value,entrada:entrada.value,saida:saida.value,intervalo:Number(intervalo.value)||0,tipo:tipo.value,valor:Number(valor.value)||0,obs:obs.value.trim()};
+ r.min=duracao(r.entrada,r.saida,r.intervalo);
+ const i=registros.findIndex(x=>x.id===r.id);
+ if(i>=0)registros[i]=r;else registros.push(r);
+ registros.sort((a,b)=>a.data.localeCompare(b.data)||a.entrada.localeCompare(b.entrada));
+ localStorage.setItem(KEY,JSON.stringify(registros)); cancelarEdicao(); render();
+}
+function editar(id){
+ const r=registros.find(x=>x.id===id);if(!r)return;
+ editId=id; data.value=r.data;entrada.value=r.entrada;saida.value=r.saida;intervalo.value=r.intervalo;tipo.value=r.tipo;valor.value=r.valor;obs.value=r.obs;
+ titulo.textContent='Editar registro';btnSalvar.textContent='✓ Atualizar registro';scrollTo({top:0,behavior:'smooth'});
+}
+function excluir(id){if(confirm('Excluir este registro?')){registros=registros.filter(x=>x.id!==id);persist()}}
+function cancelarEdicao(){editId=null;form.reset();intervalo.value=15;valor.value=16;titulo.textContent='Novo registro';btnSalvar.textContent='💾 Salvar registro';data.value=new Date().toISOString().slice(0,10)}
+function render(){
+  const fd=filtro.value, ft=fTipo.value, fm=fMes.value;
+  const arr=registros.filter(r=>
+    (!fd||r.data===fd)&&(!ft||r.tipo===ft)&&(!fm||r.data.startsWith(fm))
+  );
+  lista.innerHTML='';
+  vazio.style.display=arr.length?'none':'block';
+  arr.forEach(r=>{
+    const tr=document.createElement('tr');
+    const tipoTxt={normal:'Normal',fim:'Fim de semana/feriado',compensacao:'Compensação'}[r.tipo];
+    tr.innerHTML=`<td>${r.data.split('-').reverse().join('/')}</td><td>${r.entrada}</td><td>${r.saida}</td><td>${r.intervalo} min</td><td>${tipoTxt}</td><td><b>${fmt(r.min)}</b></td><td>${dinheiro(r.min/60*r.valor)}</td><td>${escapeHtml(r.obs)||'—'}</td><td class="actioncell"><button class="gray" onclick="editar(${r.id})">Editar</button><button class="red" onclick="excluir(${r.id})">Excluir</button></td>`;
+    lista.appendChild(tr);
+  });
+
+  const norm=arr.filter(r=>r.tipo==='normal').reduce((a,r)=>a+r.min,0);
+  const fim=arr.filter(r=>r.tipo==='fim').reduce((a,r)=>a+r.min,0);
+  const comp=arr.filter(r=>r.tipo==='compensacao').reduce((a,r)=>a+r.min,0);
+  const total=arr.reduce((a,r)=>a+r.min,0);
+  const valorTotal=arr.reduce((a,r)=>a+(r.min/60*r.valor),0);
+  cReg.textContent=arr.length;cNorm.textContent=fmt(norm);cFim.textContent=fmt(fim);cTotal.textContent=fmt(total);
+
+  rReg.textContent=arr.length;rHoras.textContent=fmt(total);rValor.textContent=dinheiro(valorTotal);
+  const dias=[...new Set(arr.map(r=>r.data))].length;
+  const totalIntervalo=arr.reduce((a,r)=>a+(Number(r.intervalo)||0),0);
+  const maior=arr.reduce((m,r)=>Math.max(m,r.min||0),0);
+  rDias.textContent=dias;
+  rMedia.textContent=fmt(dias?Math.round(total/dias):0);
+  rMediaReg.textContent=fmt(arr.length?Math.round(total/arr.length):0);
+  rIntervalo.textContent=totalIntervalo+' min';
+  rMaior.textContent=fmt(maior);
+  const pct=(x)=>total?Math.round(x/total*100):0;
+  barNorm.style.width=pct(norm)+'%';barFim.style.width=pct(fim)+'%';barComp.style.width=pct(comp)+'%';
+  pctNorm.textContent=pct(norm)+'%';pctFim.textContent=pct(fim)+'%';pctComp.textContent=pct(comp)+'%';
+  const resumo=document.querySelector('#resumoTipo tbody');
+  if(resumo){
+    const tipos=[['Normal','normal',norm],['Fim de semana/feriado','fim',fim],['Compensação','compensacao',comp]];
+    resumo.innerHTML=tipos.map(([nome,chave,mins])=>{
+      const itens=arr.filter(r=>r.tipo===chave);
+      const val=itens.reduce((a,r)=>a+(r.min/60*r.valor),0);
+      return `<tr><td>${nome}</td><td>${itens.length}</td><td>${fmt(mins)}</td><td>${pct(mins)}%</td><td>${dinheiro(val)}</td></tr>`;
+    }).join('');
+  }
+  const filtros=[];
+  if(fd)filtros.push('data '+fd.split('-').reverse().join('/'));
+  if(fm)filtros.push('mês '+fm.split('-').reverse().join('/'));
+  if(ft)filtros.push('tipo '+({normal:'Normal',fim:'Fim de semana/feriado',compensacao:'Compensação'}[ft]));
+  resumoFiltro.textContent=filtros.length?('Filtros ativos: '+filtros.join(' • ')):'Todos os registros';
+}
+
+function escapeHtml(s){return String(s||'').replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#039;'}[m]))}
+function limparTudo(){if(confirm('Isso apagará TODOS os registros deste aparelho. Continuar?')){registros=[];persist()}}
+function backup(){
+ const blob=new Blob([JSON.stringify({versao:2,data:new Date().toISOString(),registros},null,2)],{type:'application/json'});
+ const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='backup_banco_horas.json';a.click();URL.revokeObjectURL(a.href);
+}
+function restaurar(){arquivo.value='';arquivo.click()}
+function lerBackup(e){
+ const f=e.target.files[0];if(!f)return;
+ const rd=new FileReader();rd.onload=()=>{try{const x=JSON.parse(rd.result);if(!Array.isArray(x.registros))throw 0;if(confirm('Substituir os registros atuais pelo backup?')){registros=x.registros;persist();alert('Backup restaurado com sucesso.')}}catch(err){alert('Arquivo de backup inválido.')}};rd.readAsText(f)
+}
+function atualizarMeses(){
+  const meses=[...new Set(registros.map(r=>r.data.slice(0,7)).filter(Boolean))].sort().reverse();
+  const atual=mesSalvo.value;
+  mesSalvo.innerHTML='<option value="">Todos os meses</option>'+meses.map(m=>{
+    const [a,mm]=m.split('-'); return `<option value="${m}">${mm}/${a}</option>`;
+  }).join('');
+  if(meses.includes(atual)) mesSalvo.value=atual;
+}
+function salvarMes(){
+  const mes=fMes.value||new Date().toISOString().slice(0,7);
+  const arr=registros.filter(r=>r.data.startsWith(mes));
+  if(!arr.length){alert('Não há registros neste mês para salvar.');return}
+  localStorage.setItem('banco_horas_mes_'+mes,JSON.stringify(arr));
+  atualizarMeses(); mesSalvo.value=mes;
+  alert('Mês '+mes.split('-').reverse().join('/')+' salvo com '+arr.length+' registro(s).');
+}
+function carregarMes(){
+  const mes=mesSalvo.value;
+  fMes.value=mes||''; render();
+}
+function limparFiltroMes(){fMes.value='';mesSalvo.value='';filtro.value='';fTipo.value='';render();}
+function exportarPowerBI(){
+  const fm=fMes.value;
+  const arr=registros.filter(r=>(!fm||r.data.startsWith(fm)));
+  if(!arr.length){alert('Não há registros para exportar.');return}
+  const linhas=arr.map(r=>({
+    Data:r.data,Mes:r.data.slice(0,7),Ano:r.data.slice(0,4),MesNumero:r.data.slice(5,7),
+    Entrada:r.entrada,Saida:r.saida,IntervaloMinutos:r.intervalo,Tipo:r.tipo,
+    HorasDecimal:(r.min/60).toFixed(2),Horas:fmt(r.min),ValorHora:Number(r.valor).toFixed(2),
+    ValorTotal:((r.min/60)*r.valor).toFixed(2),Observacao:r.obs
+  }));
+  const cols=Object.keys(linhas[0]);
+  const csv=[cols.join(';'),...linhas.map(o=>cols.map(k=>`"${String(o[k]).replaceAll('"','""')}"`).join(';'))].join('\\n');
+  const blob=new Blob(['\\ufeff'+csv],{type:'text/csv;charset=utf-8'});
+  const a=document.createElement('a');a.href=URL.createObjectURL(blob);
+  a.download='Banco_de_Horas_PowerBI_'+(fm||'todos').replace('-','_')+'.csv';a.click();
+  URL.revokeObjectURL(a.href);
+}
+function exportar(){
+ const arr=registros.map(r=>({Data:r.data,Entrada:r.entrada,Saida:r.saida,Intervalo:r.intervalo,Tipo:r.tipo,Horas:fmt(r.min),Valor:((r.min/60)*r.valor).toFixed(2),Observacao:r.obs}));
+ if(!arr.length){alert('Não há registros para exportar.');return}
+ const cols=Object.keys(arr[0]);const csv=[cols.join(';'),...arr.map(o=>cols.map(k=>`"${String(o[k]).replaceAll('"','""')}"`).join(';'))].join('\\n');
+ const blob=new Blob(['\\ufeff'+csv],{type:'text/csv;charset=utf-8'});const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='banco_de_horas.csv';a.click();
+}
+function imprimirRelatorio(){window.print()}
+cancelarEdicao();atualizarMeses();render();
+</script>
+</body>
+</html>
